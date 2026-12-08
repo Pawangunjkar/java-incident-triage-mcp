@@ -1,0 +1,3 @@
+java.lang.NullPointerException: Cannot read field "amount" because "<local4>" is null
+	at com.acme.billing.InvoiceCalc.compute(InvoiceCalc.java:88)
+	at com.acme.billing.BillingJob.run(BillingJob.java:41)

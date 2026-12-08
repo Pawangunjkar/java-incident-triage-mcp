@@ -1,0 +1,3 @@
+[12/7/26, 10:15:30:123 IST] 0000001a com.ibm.ws.kernel.feature.internal.FeatureManager A CWWKF0011I: The defaultServer server is ready to run a smarter planet.
+[12/7/26, 10:17:02:500 IST] 0000003f SystemErr R java.lang.ClassCastException: class com.acme.dto.OrderEvent cannot be cast to class com.acme.dto.OrderEvent (com.acme.dto.OrderEvent is in unnamed module of loader com.ibm.ws.classloading.internal.AppClassLoader @1a2b; com.acme.dto.OrderEvent is in unnamed module of loader com.ibm.ws.classloading.internal.ParentLastClassLoader @3c4d)
+	at com.acme.events.Consumer.onMessage(Consumer.java:41)

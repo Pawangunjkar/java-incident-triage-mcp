@@ -1,0 +1,6 @@
+[12/7/26 10:15:30:123 IST] 0000004a ThreadMonitor W   WSVR0605W: Thread "WebContainer : 14" (0000009f) has been active for 672103 milliseconds and may be hung. There is/are 1 thread(s) in total in the server that may be hung.
+	at java.net.SocketInputStream.socketRead0(Native Method)
+	at com.acme.legacy.LegacyClient.call(LegacyClient.java:94)
+[12/7/26 10:16:10:400 IST] 0000004b ConnectionMan E   J2CA0045E: Connection not available while invoking method createOrWaitForConnection for resource jdbc/OrdersDS.
+	at com.ibm.ejs.j2c.FreePool.createOrWaitForConnection(FreePool.java:1800)
+	at com.acme.repo.WasOrderDao.load(WasOrderDao.java:33)

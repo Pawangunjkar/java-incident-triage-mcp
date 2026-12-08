@@ -1,0 +1,12 @@
+####<Dec 7, 2026 10:15:30,123 AM IST> <Error> <HTTP> <managed1> <[ACTIVE] ExecuteThread: '12' for queue: 'weblogic.kernel.Default (self-tuning)'> <> <> <0001> <1700000000000> <BEA-101020> <Servlet failed with an Exception
+java.lang.IllegalStateException: Downstream call failed
+	at com.acme.client.PaymentClient.charge(PaymentClient.java:81)
+Caused by: java.net.SocketTimeoutException: Read timed out
+	at java.net.SocketInputStream.socketRead0(Native Method)
+	at com.acme.client.PaymentClient.send(PaymentClient.java:52)
+>
+####<Dec 7, 2026 10:16:00,000 AM IST> <Error> <Deployer> <managed1> <[ACTIVE] ExecuteThread: '0' for queue: 'weblogic.kernel.Default (self-tuning)'> <> <> <0002> <1700000030000> <BEA-149231> <Unable to set the activation state to true for the application 'orders-ear'.
+weblogic.application.ModuleException: Pool exhausted
+Caused by: weblogic.jdbc.extensions.PoolLimitSQLException: No resources currently available in pool OrdersDS to allocate to applications
+	at weblogic.jdbc.common.internal.ConnectionEnvFactory.makeConnection(ConnectionEnvFactory.java:101)
+>

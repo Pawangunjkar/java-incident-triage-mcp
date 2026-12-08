@@ -1,0 +1,59 @@
+2026-12-08T10:00:00.100+05:30 INFO 1234 --- [main] c.a.Application : Starting Application
+2026-12-08T10:01:00.100+05:30 INFO 1234 --- [main] c.a.Application : JDBC url=jdbc:postgresql://db.internal:5432/orders?user=orderapp&password=DbSecret99!
+2026-12-08T10:02:00.100+05:30 INFO 1234 --- [http-nio-8080-exec-1] c.a.Filter : header Authorization: Bearer secretJwtTokenValue123456 api_key=key_live_987654 card=4111-1111-1111-1111
+2026-12-08T10:03:00.100+05:30 INFO 1234 --- [http-nio-8080-exec-2] c.a.Health : Heartbeat OK company=AcmeCorp shipping=fast
+2026-12-08T10:04:00.100+05:30 INFO 1234 --- [http-nio-8080-exec-3] c.a.Health : Heartbeat OK
+2026-12-08T10:05:00.100+05:30 INFO 1234 --- [http-nio-8080-exec-4] c.a.Health : Heartbeat OK
+2026-12-08T10:06:00.100+05:30 INFO 1234 --- [http-nio-8080-exec-5] c.a.Health : Heartbeat OK
+2026-12-08T10:07:00.100+05:30 INFO 1234 --- [http-nio-8080-exec-6] c.a.Health : Heartbeat OK
+127.0.0.1 - - [08/Dec/2026:10:07:30 +0530] "GET /api/orders/500 HTTP/1.1" 500 245
+2026-12-08T10:08:00.100+05:30 ERROR 1234 --- [http-nio-8080-exec-1] c.a.OrderController : Failed request
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 1001
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+	at com.acme.web.OrderController.place(OrderController.java:19)
+2026-12-08T10:09:00.100+05:30 ERROR 1234 --- [http-nio-8080-exec-2] c.a.OrderController : Failed request
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 1002
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+	at com.acme.web.OrderController.place(OrderController.java:19)
+2026-12-08T10:10:01.000+05:30 ERROR 1234 --- [http-nio-8080-exec-3] c.a.JsonParser : Parse failed
+java.lang.NoSuchMethodError: 'com.fasterxml.jackson.databind.JsonNode com.fasterxml.jackson.databind.ObjectMapper.readTree(java.lang.String)'
+	at com.acme.orders.OrderParser.parse(OrderParser.java:42)
+	at com.acme.web.OrderController.place(OrderController.java:19)
+2026-12-08T10:11:01.000+05:30 ERROR 1234 --- [http-nio-8080-exec-4] c.a.JsonParser : Parse failed
+java.lang.NoSuchMethodError: 'com.fasterxml.jackson.databind.JsonNode com.fasterxml.jackson.databind.ObjectMapper.readTree(java.lang.String)'
+	at com.acme.orders.OrderParser.parse(OrderParser.java:42)
+	at com.acme.web.OrderController.place(OrderController.java:19)
+2026-12-08T10:12:01.000+05:30 ERROR 1234 --- [http-nio-8080-exec-5] c.a.Pool : Hikari timeout
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30001ms.
+	at com.zaxxer.hikari.pool.HikariPool.createTimeoutException(HikariPool.java:696)
+	at com.acme.repo.OrderRepo.save(OrderRepo.java:54)
+2026-12-08T10:15:01.000+05:30 ERROR 1234 --- [http-nio-8080-exec-1] c.a.OrderController : Burst error 1
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2001
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:05.000+05:30 ERROR 1234 --- [http-nio-8080-exec-2] c.a.OrderController : Burst error 2
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2002
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:10.000+05:30 ERROR 1234 --- [http-nio-8080-exec-3] c.a.OrderController : Burst error 3
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2003
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:15.000+05:30 ERROR 1234 --- [http-nio-8080-exec-4] c.a.OrderController : Burst error 4
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2004
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:20.000+05:30 ERROR 1234 --- [http-nio-8080-exec-5] c.a.OrderController : Burst error 5
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2005
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:25.000+05:30 ERROR 1234 --- [http-nio-8080-exec-6] c.a.OrderController : Burst error 6
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2006
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:30.000+05:30 ERROR 1234 --- [http-nio-8080-exec-7] c.a.OrderController : Burst error 7
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2007
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:35.000+05:30 ERROR 1234 --- [http-nio-8080-exec-8] c.a.OrderController : Burst error 8
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2008
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:40.000+05:30 ERROR 1234 --- [http-nio-8080-exec-9] c.a.OrderController : Burst error 9
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2009
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)
+2026-12-08T10:15:45.000+05:30 ERROR 1234 --- [http-nio-8080-exec-10] c.a.OrderController : Burst error 10
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "coupon" is null for order 2010
+	at com.acme.checkout.CartService.applyCoupon(CartService.java:42)

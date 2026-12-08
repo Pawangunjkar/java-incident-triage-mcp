@@ -202,3 +202,38 @@ def load_evidence(value: str, ctx: "TriageContext") -> Evidence:
         truncated=False,
         note=f"ℹ️ Read {line_count:,} lines from pasted text",
     )
+
+
+def detect_evidence_type(text: str) -> str:
+    """Auto-detect evidence kind in section 12 order: hs_err, thread_dump, gc_log, log, stack_trace."""
+    from java_incident_triage_mcp.logs import parse_log_timestamp
+
+    sample = text or ""
+    if "# A fatal error has been detected by the Java Runtime Environment" in sample:
+        return "hs_err"
+
+    if (
+        "Full thread dump" in sample
+        or "0SECTION       TITLE" in sample
+        or ('"threadDump"' in sample and sample.lstrip().startswith("{"))
+    ):
+        return "thread_dump"
+
+    if "[gc" in sample or (("[GC (" in sample or "[Full GC (" in sample) and "secs]" in sample):
+        return "gc_log"
+
+    non_empty = [ln for ln in sample.splitlines() if ln.strip()]
+    if len(non_empty) >= 20:
+        ts_hits = 0
+        for ln in non_empty[:200]:
+            s = ln.lstrip()
+            if parse_log_timestamp(ln) is not None:
+                ts_hits += 1
+            elif s.startswith("{") and ("@timestamp" in s or '"timestamp"' in s):
+                ts_hits += 1
+        checked = min(len(non_empty), 200)
+        if checked > 0 and (ts_hits / checked) >= 0.30:
+            return "log"
+
+    return "stack_trace"
+

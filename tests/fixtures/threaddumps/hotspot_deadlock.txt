@@ -1,0 +1,27 @@
+2026-12-08 10:15:00
+Full thread dump OpenJDK 64-Bit Server VM (17.0.9+9 mixed mode):
+
+"http-nio-8080-exec-1" #31 daemon prio=5 tid=0x00007f01 nid=0x101 waiting for monitor entry [0x00007f0a]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.lock.AccountService.transfer(AccountService.java:42)
+	- waiting to lock <0x00000007123456b0> (a java.lang.Object)
+	- locked <0x00000007123456a0> (a java.lang.Object)
+	at com.acme.web.PayController.pay(PayController.java:19)
+
+"http-nio-8080-exec-2" #32 daemon prio=5 tid=0x00007f02 nid=0x102 waiting for monitor entry [0x00007f0b]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.lock.AuditService.record(AuditService.java:30)
+	- waiting to lock <0x00000007123456a0> (a java.lang.Object)
+	- locked <0x00000007123456b0> (a java.lang.Object)
+	at com.acme.web.PayController.audit(PayController.java:25)
+
+Found one Java-level deadlock:
+=============================
+"http-nio-8080-exec-1":
+  waiting to lock monitor 0x00007f0011223344 (object 0x00000007123456b0, a java.lang.Object),
+  which is held by "http-nio-8080-exec-2"
+"http-nio-8080-exec-2":
+  waiting to lock monitor 0x00007f0011223388 (object 0x00000007123456a0, a java.lang.Object),
+  which is held by "http-nio-8080-exec-1"
+
+Found 1 deadlock.

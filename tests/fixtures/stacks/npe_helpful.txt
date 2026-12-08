@@ -1,0 +1,19 @@
+2026-12-08 10:15:02.123 ERROR [http-nio-8080-exec-7] c.a.orders.OrderController - Request failed
+org.springframework.web.util.NestedServletException: Request processing failed
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590)
+	at com.acme.web.OrderController$$EnhancerBySpringCGLIB$$1a2b.place(<generated>)
+	at com.acme.web.OrderController.place(OrderController.java:31)
+Caused by: java.lang.IllegalStateException: pricing failed
+	at com.acme.service.OrderService.place(OrderService.java:58)
+	at com.acme.web.OrderController.place(OrderController.java:31)
+	... 2 more
+Caused by: java.lang.NullPointerException: Cannot invoke "com.acme.model.Customer.getTier()" because "customer" is null
+	at java.base/java.util.Objects.requireNonNull(Objects.java:233)
+	at app//com.acme.service.PricingService.discount(PricingService.java:42)
+	at com.acme.service.PricingService.lambda$price$0(PricingService.java:27)
+	at com.acme.service.OrderService.place(OrderService.java:55)
+	at com.acme.util.Native.call(Native Method)
+	... 4 more
+	Suppressed: java.io.IOException: close failed
+		at com.acme.io.AuditWriter.close(AuditWriter.java:19)

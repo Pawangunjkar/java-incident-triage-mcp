@@ -1,0 +1,14 @@
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x00007f8811223344, pid=7712, tid=7733
+#
+# JRE version: OpenJDK Runtime Environment (21.0.4+7-LTS) (build 21.0.4+7-LTS)
+# Java VM: OpenJDK 64-Bit Server VM (21.0.4+7-LTS, mixed mode, sharing, linux-amd64)
+# Problematic frame:
+# J 4821 c2 com.acme.hot.PricingEngine.compute(I)J (244 bytes) @ 0x00007f8811223344
+#
+
+siginfo: si_signo: 11 (SIGSEGV), si_code: 1 (SEGV_MAPERR), si_addr: 0x0000000000000000
+
+Current thread (0x00007f8800002000):  JavaThread "worker-7" [_thread_in_Java, id=7733]

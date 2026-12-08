@@ -1,0 +1,59 @@
+2026-12-08 10:15:00
+Full thread dump OpenJDK 64-Bit Server VM (17.0.9+9 mixed mode):
+
+"http-nio-8080-exec-1" #31 daemon prio=5 tid=0x0001 nid=0x101 runnable
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(Native Method)
+	at java.net.SocketInputStream.socketRead(SocketInputStream.java:116)
+	at com.acme.db.SlowJdbcCaller.executeQuery(SlowJdbcCaller.java:88)
+
+"http-nio-8080-exec-2" #32 daemon prio=5 tid=0x0002 nid=0x102 runnable
+   java.lang.Thread.State: RUNNABLE
+	at com.acme.cpu.SpinLoop.compute(SpinLoop.java:34)
+
+"http-nio-8080-exec-3" #33 daemon prio=5 tid=0x0003 nid=0x103 waiting on condition
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(Native Method)
+	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:341)
+	at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)
+
+2026-12-08 10:15:30
+Full thread dump OpenJDK 64-Bit Server VM (17.0.9+9 mixed mode):
+
+"http-nio-8080-exec-1" #31 daemon prio=5 tid=0x0001 nid=0x101 runnable
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(Native Method)
+	at java.net.SocketInputStream.socketRead(SocketInputStream.java:116)
+	at com.acme.db.SlowJdbcCaller.executeQuery(SlowJdbcCaller.java:88)
+
+"http-nio-8080-exec-2" #32 daemon prio=5 tid=0x0002 nid=0x102 runnable
+   java.lang.Thread.State: RUNNABLE
+	at com.acme.cpu.SpinLoop.compute(SpinLoop.java:34)
+
+"http-nio-8080-exec-3" #33 daemon prio=5 tid=0x0003 nid=0x103 waiting on condition
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(Native Method)
+	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:341)
+	at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)
+
+2026-12-08 10:16:00
+Full thread dump OpenJDK 64-Bit Server VM (17.0.9+9 mixed mode):
+
+"http-nio-8080-exec-1" #31 daemon prio=5 tid=0x0001 nid=0x101 runnable
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(Native Method)
+	at java.net.SocketInputStream.socketRead(SocketInputStream.java:116)
+	at com.acme.db.SlowJdbcCaller.executeQuery(SlowJdbcCaller.java:88)
+
+"http-nio-8080-exec-2" #32 daemon prio=5 tid=0x0002 nid=0x102 runnable
+   java.lang.Thread.State: RUNNABLE
+	at com.acme.cpu.SpinLoop.compute(SpinLoop.java:34)
+
+"http-nio-8080-exec-3" #33 daemon prio=5 tid=0x0003 nid=0x103 waiting on condition
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(Native Method)
+	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:341)
+	at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)

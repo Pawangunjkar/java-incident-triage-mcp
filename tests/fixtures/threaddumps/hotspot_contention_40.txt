@@ -1,0 +1,170 @@
+2026-12-08 10:15:30
+Full thread dump OpenJDK 64-Bit Server VM (17.0.9+9 mixed mode):
+
+"cache-refresher-1" #15 prio=5 tid=0x00007f10 nid=0x201 runnable [0x00007f1a]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(Native Method)
+	at com.acme.cache.GlobalCache.reloadFromDb(GlobalCache.java:104)
+	- locked <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:52)
+
+"http-nio-8080-exec-1" #21 daemon prio=5 tid=0x00007f11 nid=0x202 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-2" #22 daemon prio=5 tid=0x00007f12 nid=0x203 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-3" #23 daemon prio=5 tid=0x00007f13 nid=0x204 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-4" #24 daemon prio=5 tid=0x00007f14 nid=0x205 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-5" #25 daemon prio=5 tid=0x00007f15 nid=0x206 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-6" #26 daemon prio=5 tid=0x00007f16 nid=0x207 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-7" #27 daemon prio=5 tid=0x00007f17 nid=0x208 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-8" #28 daemon prio=5 tid=0x00007f18 nid=0x209 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-9" #29 daemon prio=5 tid=0x00007f19 nid=0x20a waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-10" #30 daemon prio=5 tid=0x00007f1a nid=0x20b waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-11" #31 daemon prio=5 tid=0x00007f1b nid=0x20c waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-12" #32 daemon prio=5 tid=0x00007f1c nid=0x20d waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-13" #33 daemon prio=5 tid=0x00007f1d nid=0x20e waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-14" #34 daemon prio=5 tid=0x00007f1e nid=0x20f waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-15" #35 daemon prio=5 tid=0x00007f1f nid=0x210 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-16" #36 daemon prio=5 tid=0x00007f20 nid=0x211 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-17" #37 daemon prio=5 tid=0x00007f21 nid=0x212 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-18" #38 daemon prio=5 tid=0x00007f22 nid=0x213 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-19" #39 daemon prio=5 tid=0x00007f23 nid=0x214 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-20" #40 daemon prio=5 tid=0x00007f24 nid=0x215 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-21" #41 daemon prio=5 tid=0x00007f25 nid=0x216 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-22" #42 daemon prio=5 tid=0x00007f26 nid=0x217 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-23" #43 daemon prio=5 tid=0x00007f27 nid=0x218 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-24" #44 daemon prio=5 tid=0x00007f28 nid=0x219 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-25" #45 daemon prio=5 tid=0x00007f29 nid=0x21a waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-26" #46 daemon prio=5 tid=0x00007f2a nid=0x21b waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-27" #47 daemon prio=5 tid=0x00007f2b nid=0x21c waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-28" #48 daemon prio=5 tid=0x00007f2c nid=0x21d waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-29" #49 daemon prio=5 tid=0x00007f2d nid=0x21e waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-30" #50 daemon prio=5 tid=0x00007f2e nid=0x21f waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-31" #51 daemon prio=5 tid=0x00007f2f nid=0x220 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-32" #52 daemon prio=5 tid=0x00007f30 nid=0x221 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-33" #53 daemon prio=5 tid=0x00007f31 nid=0x222 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-34" #54 daemon prio=5 tid=0x00007f32 nid=0x223 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-35" #55 daemon prio=5 tid=0x00007f33 nid=0x224 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-36" #56 daemon prio=5 tid=0x00007f34 nid=0x225 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-37" #57 daemon prio=5 tid=0x00007f35 nid=0x226 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-38" #58 daemon prio=5 tid=0x00007f36 nid=0x227 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-39" #59 daemon prio=5 tid=0x00007f37 nid=0x228 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)
+"http-nio-8080-exec-40" #60 daemon prio=5 tid=0x00007f38 nid=0x229 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.acme.cache.GlobalCache.get(GlobalCache.java:49)
+	- waiting to lock <0x00000007abc10000> (a com.acme.cache.GlobalCache)

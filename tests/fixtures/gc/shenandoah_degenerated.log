@@ -1,0 +1,4 @@
+[0.020s][info][gc] Using Shenandoah
+[30.000s][info][gc] GC(5) Pause Init Mark 0.850ms
+[45.000s][info][gc] GC(6) Pause Degenerated GC (Outside of Cycle) 1600M->900M(2048M) 142.300ms
+[60.000s][info][gc] GC(7) Pause Full (Allocation Failure) 1950M->1800M(2048M) 1250.000ms

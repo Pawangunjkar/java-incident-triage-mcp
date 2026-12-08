@@ -1,0 +1,7 @@
+[0.010s][info][gc] Using G1
+[3600.000s][info][gc] GC(10) Pause Young (Mixed) (G1 Evacuation Pause) 1400M->500M(2048M) 35.000ms
+[7200.000s][info][gc] GC(20) Pause Young (Mixed) (G1 Evacuation Pause) 1500M->600M(2048M) 40.000ms
+[10800.000s][info][gc] GC(30) Pause Young (Mixed) (G1 Evacuation Pause) 1600M->700M(2048M) 45.000ms
+[14400.000s][info][gc] GC(40) Pause Young (Mixed) (G1 Evacuation Pause) 1700M->800M(2048M) 50.000ms
+[18000.000s][info][gc] GC(50) Pause Young (Mixed) (G1 Evacuation Pause) 1800M->900M(2048M) 55.000ms
+[18000.000s][info][gc,metaspace] GC(50) Metaspace: 45000K(46080K)->45200K(46080K)

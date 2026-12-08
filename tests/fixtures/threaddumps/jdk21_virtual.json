@@ -1,0 +1,59 @@
+{
+  "threadDump": {
+    "processId": "12345",
+    "time": "2026-12-08T10:15:30.000Z",
+    "runtimeVersion": "21.0.4+7-LTS",
+    "threadContainers": [
+      {
+        "container": "<root>",
+        "parent": null,
+        "threads": [
+          {
+            "tid": "1",
+            "name": "main",
+            "state": "WAITING",
+            "stack": ["java.base/java.lang.Object.wait(Native Method)"]
+          }
+        ]
+      },
+      {
+        "container": "VirtualThreadPool-1",
+        "parent": "<root>",
+        "threads": [
+          {
+            "tid": "101",
+            "name": "virtual-worker-1",
+            "virtual": true,
+            "carrier": "ForkJoinPool-1-worker-1",
+            "pinned": true,
+            "state": "BLOCKED",
+            "monitorsOwned": [{"object": "0x01", "class": "com.acme.SyncCache"}],
+            "stack": [
+              "java.net.SocketInputStream.socketRead0(Native Method)",
+              "com.acme.client.HttpCaller.call(HttpCaller.java:49)"
+            ]
+          },
+          {
+            "tid": "102",
+            "name": "virtual-worker-2",
+            "virtual": true,
+            "state": "WAITING",
+            "stack": [
+              "java.net.SocketInputStream.socketRead0(Native Method)",
+              "com.acme.client.HttpCaller.call(HttpCaller.java:49)"
+            ]
+          },
+          {
+            "tid": "103",
+            "name": "virtual-worker-3",
+            "virtual": true,
+            "state": "RUNNABLE",
+            "stack": [
+              "com.acme.service.Calc.run(Calc.java:18)"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

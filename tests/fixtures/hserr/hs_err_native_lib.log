@@ -1,0 +1,18 @@
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x00007f9a12345678, pid=9100, tid=9112
+#
+# JRE version: OpenJDK Runtime Environment (17.0.9+9) (build 17.0.9+9)
+# Java VM: OpenJDK 64-Bit Server VM (17.0.9+9, mixed mode, sharing, linux-amd64)
+# Problematic frame:
+# C  [libnative.so+0x12ab4]  native_process_packet+0x24
+#
+
+siginfo: si_signo: 11 (SIGSEGV), si_code: 1 (SEGV_MAPERR), si_addr: 0x0000000000000010
+
+Current thread (0x00007f9a00001000):  JavaThread "netty-worker-1" [_thread_in_native, id=9112]
+
+Java frames: (J=compiled Java code, j=interpreted, Vv=VM code)
+j  com.acme.jni.NativeBridge.processPacket([B)I+0
+j  com.acme.net.PacketHandler.handle(PacketHandler.java:44)

@@ -1,0 +1,5 @@
+[0.015s][info][gc] Using The Z Garbage Collector
+[10.000s][info][gc] GC(0) Major Collection (Warmup) 1500M(73%)->600M(29%) 2.500ms
+[12.000s][info][gc] Allocation Stall (http-nio-8080-exec-3) 85.400ms
+[15.000s][info][gc] Allocation Stall (http-nio-8080-exec-4) 112.200ms
+[20.000s][info][gc] GC(1) Minor Collection (Allocation Rate) 1800M(88%)->900M(44%) 3.100ms

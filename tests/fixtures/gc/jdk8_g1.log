@@ -1,0 +1,6 @@
+2026-12-08T10:00:10.000+0000: 10.000: [GC pause (G1 Evacuation Pause) (young), 0.0250000 secs]
+   [Eden: 512.0M(512.0M)->0.0B(512.0M) Survivors: 64.0M->64.0M Heap: 800.0M(2048.0M)->350.0M(2048.0M)]
+2026-12-08T10:00:40.000+0000: 40.000: [GC pause (G1 Humongous Allocation) (young), 0.0450000 secs]
+   [Eden: 400.0M(512.0M)->0.0B(512.0M) Survivors: 64.0M->64.0M Heap: 900.0M(2048.0M)->480.0M(2048.0M)]
+2026-12-08T10:01:10.000+0000: 70.000: [GC pause (G1 Evacuation Pause) (young) (to-space exhausted), 0.1800000 secs]
+   [Eden: 512.0M(512.0M)->0.0B(512.0M) Survivors: 64.0M->0.0B Heap: 1900.0M(2048.0M)->1850.0M(2048.0M)]

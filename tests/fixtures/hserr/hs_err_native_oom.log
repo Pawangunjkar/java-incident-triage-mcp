@@ -1,0 +1,21 @@
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (mmap) failed to allocate 268435456 bytes for committing reserved memory.
+# Possible reasons:
+#   The system is out of physical RAM or swap space
+#   The process is running with CompressedOops enabled, and the Java Heap may be blocking the growth of the native heap
+#
+# Out of Memory Error (os_linux.cpp:2798), pid=4210, tid=4221
+#
+# JRE version: OpenJDK Runtime Environment (17.0.9+9) (build 17.0.9+9)
+# Java VM: OpenJDK 64-Bit Server VM (17.0.9+9, mixed mode, sharing, tiered, compressed oops, g1 gc, linux-amd64)
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  Internal Error (os_linux.cpp:2798), pid=4210, tid=4221
+#
+
+Current thread (0x00007f0001000000):  JavaThread "http-nio-8080-exec-1" [_thread_in_vm, id=4221]
+jvm_args: -Xmx1536m -XX:+UseG1GC -Ddb.password=TopSecret123
+container (memory and CPU info):
+Memory Limit: 2048 MB

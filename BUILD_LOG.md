@@ -12,3 +12,17 @@ Tests: 5/6 passed (1 skipped: Windows `os.symlink` privilege check in `test_syml
 Decisions: DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006
 Known gaps: none
 Next: Phase 2 — Parsers (`stacktrace.py`, `logs.py`, `threaddump.py`, `gclog.py`, `hserr.py`, evidence auto-detection) and CATEGORY 1 tools (`parse_tools.py`).
+
+## Phase 2 — Parsers, Auto-Detection & Category 1 Tools — 2026-12-08 16:45 UTC
+Gate: PASSED
+Done:
+- Implemented `stacktrace.py` (`... N more` frame reconstruction, multi-trace splitting/grouping, logging prefix stripping, JDK 9+ module prefix preservation, StackOverflow recursion cycle finder, JEP 358 helpful NPE extractor + `<localN>` detection).
+- Implemented `logs.py` (7 log timestamp parsers + access-log exclusion + JSON Logstash/ECS lines, relative `since`/`until` from newest timestamp, exception fingerprinting with email normalization, burst detection, `compare_windows`).
+- Implemented `threaddump.py` (HotSpot multi-dump, OpenJ9 javacore, JDK 21 JSON virtual threads + carrier pinning, idle-frame filtered stuck thread detection across dumps, monitor deadlock computation).
+- Implemented `gclog.py` (JDK 8 Parallel/CMS/G1 + JDK 9+ unified G1/Parallel/ZGC/Shenandoah, pause percentiles, back-to-back full GCs, least-squares post-GC heap slope with <5 points guard).
+- Implemented `hserr.py`, `detect_evidence_type()` in `evidence.py`, and Category 1 `parse_tools.py` (6 tools).
+- Created realistic fixtures across stack traces, 7 log formats (+ `.gz`), thread dumps, GC logs, and `hs_err` crash files.
+Tests: 12/13 passed (1 skipped: Windows symlink privilege check in `test_symlink_escape_rejected`)
+Decisions: none
+Known gaps: none
+Next: Phase 3 — Java knowledge catalogue (`catalog/`), match engine, Category 2 tools (`classify_tools.py`), and `triage://catalog` resource.

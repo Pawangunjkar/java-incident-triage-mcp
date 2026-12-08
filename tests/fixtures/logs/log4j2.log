@@ -1,0 +1,5 @@
+10:15:30.123 [worker-1] INFO  com.acme.JobRunner - Batch job starting
+10:16:01.200 [worker-2] ERROR com.acme.JobRunner - Unhandled error user email=alice@acme.com token=tok_secret_99
+java.lang.OutOfMemoryError: Metaspace
+	at java.lang.ClassLoader.defineClass1(Native Method)
+	at com.acme.plugins.PluginLoader.loadPlugin(PluginLoader.java:58)

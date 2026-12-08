@@ -1,0 +1,6 @@
+07-Dec-2026 10:00:01.100 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [1200] milliseconds
+07-Dec-2026 10:15:30.123 SEVERE [http-nio-8080-exec-4] org.apache.catalina.core.StandardWrapperValve.invoke Servlet.service() for servlet [dispatcher] threw exception
+java.lang.OutOfMemoryError: Java heap space
+	at com.acme.export.ReportBuilder.buildCsv(ReportBuilder.java:77)
+07-Dec-2026 10:16:00.200 WARNING [http-nio-8080-exec-5] org.apache.catalina.loader.WebappClassLoaderBase.clearReferencesThreads The web application [orders] appears to have started a thread named [metrics-flusher-1] but has failed to stop it.
+07-Dec-2026 10:16:05.300 SEVERE [main] org.apache.catalina.core.StandardContext.startInternal One or more listeners failed to start. Full details will be found in the appropriate container log file
