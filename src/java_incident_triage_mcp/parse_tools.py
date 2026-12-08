@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Optional
 import anyio
 from mcp.types import ToolAnnotations
 
+from java_incident_triage_mcp.hints import call, evidence_ref, plural
 from java_incident_triage_mcp.evidence import load_evidence
 from java_incident_triage_mcp.gclog import analyze_gc_log
 from java_incident_triage_mcp.hserr import analyze_hs_err
@@ -98,7 +99,7 @@ def register_parse_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                     f"{ev.note}\n\n"
                     "⚠️ No Java exception or stack frames found in the supplied text.\n\n"
                     "Next\n"
-                    "  1. If this is an application log, call triage_scan_log(evidence=...) instead.\n"
+                    f"  1. If this is an application log: {call('triage_scan_log', evidence=evidence_ref(ev.source))}\n"
                     "  2. If it is a thread dump or GC log, call triage_thread_dump or triage_gc_log."
                 )
 
@@ -114,7 +115,7 @@ def register_parse_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             shown = list(grouped.values())[:10]
             lines = [
                 ev.note,
-                f"🧭 Parsed {len(analyses)} trace(s) ({len(grouped)} distinct)"
+                f"🧭 Parsed {plural(len(analyses), 'trace')} ({len(grouped)} distinct)"
                 + (" — showing first 10 distinct" if len(grouped) > 10 else ""),
             ]
 
@@ -159,13 +160,13 @@ def register_parse_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                     for rid, rtitle, conf in matches:
                         lines.append(f"    • {rid}  {rtitle} ({conf})")
 
-            first_src = ev.source if ev.source != "text" else "evidence"
+            ref = evidence_ref(ev.source)
             lines.extend([
                 "",
                 "Next",
-                f"  1. Call triage_classify(evidence={first_src!r}) for full rule diagnosis and confirm/refute steps.",
-                "  2. Call triage_map_source(stack_trace=..., repo_path=...) to inspect the root-cause lines in git.",
-                f"  3. Call triage_incident(evidence={first_src!r}, repo_path=...) for one-shot code + suspect triage.",
+                "  1. " + call("triage_classify", evidence=ref) + " — rule diagnosis with confirm/refute steps",
+                "  2. " + call("triage_map_source", stack_trace=ref, repo_path=None) + " — the root-cause lines in git",
+                "  3. " + call("triage_incident", evidence=ref, repo_path=None) + " — code, blame and suspect commits in one call",
             ])
             return "\n".join(lines)
 
@@ -259,13 +260,13 @@ def register_parse_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                         f"  • {b.minute.strftime('%Y-%m-%d %H:%M')}: {b.count} events of {b.root_class} (median {b.median:.1f}/min)"
                     )
 
-            src_hint = ev.source if ev.source != "text" else "evidence"
+            ref = evidence_ref(ev.source)
             lines.extend([
                 "",
                 "Next",
-                f"  1. Call triage_classify(evidence={src_hint!r}) to inspect full diagnosis for the top failure.",
-                f"  2. Call triage_compare_logs(before={src_hint!r}, split_at='<deploy ISO time>') if failures started after a release.",
-                f"  3. Call triage_incident(evidence={src_hint!r}, repo_path=...) to map the top trace to git commits.",
+                "  1. " + call("triage_classify", evidence=ref) + " — full diagnosis of the top failure",
+                "  2. " + call("triage_compare_logs", before=ref, split_at=None) + " — if failures started after a release",
+                "  3. " + call("triage_incident", evidence=ref, repo_path=None) + " — map the top trace to git commits",
             ])
             return "\n".join(lines)
 
@@ -343,8 +344,9 @@ def register_parse_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             lines.extend([
                 "",
                 "Next",
-                "  1. Call triage_incident(evidence=..., repo_path=..., deployed_ref=...) on the new/grown failure.",
-                "  2. Call triage_suspect_commits(repo_path=..., stack_trace=...) to check commits between deploys.",
+                "  1. " + call("triage_incident", evidence=None, repo_path=None, deployed_ref=None)
+                + " — on a new or grown failure's trace",
+                "  2. " + call("triage_suspect_commits", repo_path=None, stack_trace=None) + " — commits between the deploys",
             ])
             return "\n".join(lines)
 
@@ -373,7 +375,8 @@ def register_parse_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                 body,
                 "",
                 "Next",
-                "  1. Call triage_map_source(stack_trace=..., repo_path=...) on any hot lock-owner or stuck-thread stack.",
+                "  1. " + call("triage_map_source", stack_trace=None, repo_path=None)
+                + " — paste a lock owner's or stuck thread's stack",
                 "  2. Live follow-up (appserver-mcp): call jvm_hot_threads or appserver_datasources if pool threads are blocked on DB/HTTP.",
             ]
             return "\n".join(lines)
@@ -426,7 +429,7 @@ def register_parse_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                 analysis.format(),
                 "",
                 "Next",
-                "  1. Call triage_classify(evidence=...) if you want the rule confirmation/refutation checklist.",
+                "  1. " + call("triage_classify", evidence=evidence_ref(ev.source)) + " — the rule with confirm/refute checks",
                 "  2. Live follow-up (appserver-mcp): call jvm_native_memory and jvm_flags to inspect host/container headroom.",
             ]
             return "\n".join(lines)

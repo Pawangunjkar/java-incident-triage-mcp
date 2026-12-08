@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import anyio
 from mcp.types import ToolAnnotations
 
+from java_incident_triage_mcp.hints import call, clip, evidence_ref, plural
 from java_incident_triage_mcp.catalog import Signals, match_rules
 from java_incident_triage_mcp.evidence import load_evidence
 from java_incident_triage_mcp.git_tools import (
@@ -86,7 +87,7 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             if not cands:
                 return (
                     f"{ev.note}\n"
-                    f"🧭 Indexed {index.file_count} source file(s) under {index.repo_root}.\n"
+                    f"🧭 Indexed {plural(index.file_count, 'source file')} under {index.repo_root}.\n"
                     "⚠️ No application stack frames with line numbers could be extracted.\n\n"
                     "Next\n"
                     "  1. Pass `app_packages` to triage_parse_stack or check framework frames manually."
@@ -94,11 +95,12 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
 
             lines = [
                 ev.note,
-                f"🧭 Mapped stack frames in {index.repo_root} ({index.file_count} source files indexed"
+                f"🧭 Mapped stack frames in {index.repo_root} ({plural(index.file_count, 'source file')} indexed"
                 + (f", ref={deployed_ref.strip()}" if deployed_ref.strip() else ", working tree")
                 + ")",
             ]
 
+            first_mapped: tuple[str, int] | None = None
             for idx, cand in enumerate(cands, start=1):
                 fr = cand.frame
                 matched = resolve_frame_files(fr, index)
@@ -111,6 +113,8 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
 
                 for fpath in matched:
                     rel_posix = fpath.relative_to(git_root or index.repo_root).as_posix()
+                    if first_mapped is None:
+                        first_mapped = (rel_posix, fr.line)
                     ref_label = f" @ {deployed_ref.strip()}" if ref_sha else ""
                     lines.append(f"  {rel_posix}:{fr.line}{ref_label}")
 
@@ -137,8 +141,11 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             lines.extend([
                 "",
                 "Next",
-                "  1. Call triage_blame(repo_path=..., file=..., line=...) on the root-cause file and line.",
-                "  2. Call triage_suspect_commits(repo_path=..., stack_trace=..., deployed_ref=...) to rank recent changes.",
+                "  1. " + call("triage_blame", repo_path=repo_path, file=first_mapped[0] if first_mapped else None,
+                               line=first_mapped[1] if first_mapped else None, deployed_ref=deployed_ref.strip() or None)
+                + " — who last changed the root-cause line",
+                "  2. " + call("triage_suspect_commits", repo_path=repo_path, stack_trace=evidence_ref(ev.source),
+                               deployed_ref=deployed_ref.strip() or None) + " — rank recent changes",
             ])
             return "\n".join(lines)
 
@@ -168,7 +175,7 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                 return (
                     f"ℹ️ Not a git repository: {repo_path}\n\n"
                     "Next\n"
-                    "  1. Call triage_map_source(stack_trace=..., repo_path=...) to view snippets directly."
+                    "  1. " + call("triage_map_source", stack_trace=None, repo_path=repo_path) + " — view the code without history"
                 )
 
             ref_sha, err = resolve_deployed_ref(git_root, deployed_ref, ctx)
@@ -203,7 +210,7 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             lines.extend([
                 "",
                 "Next",
-                "  1. Call triage_suspect_commits(repo_path=..., stack_trace=...) to score recent related commits.",
+                "  1. " + call("triage_suspect_commits", repo_path=repo_path, stack_trace=None) + " — score recent related commits",
             ])
             return "\n".join(lines)
 
@@ -239,7 +246,8 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                     f"{ev.note}\n"
                     f"ℹ️ Not a git repository: {repo_path}\n\n"
                     "Next\n"
-                    "  1. Call triage_map_source(stack_trace=..., repo_path=...) to inspect the files without git history."
+                    "  1. " + call("triage_map_source", stack_trace=evidence_ref(ev.source), repo_path=repo_path)
+                    + " — the files without git history"
                 )
 
             ref_sha, err = resolve_deployed_ref(git_root, deployed_ref, ctx)
@@ -265,6 +273,14 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             )
 
             since_date = datetime.fromtimestamp(ref_ts - days * 86400, tz=timezone.utc).strftime("%Y-%m-%d")
+            root_file: str | None = None
+            root_line: int | None = None
+            rcf = analysis.root_cause_frame()
+            if rcf is not None:
+                hits = resolve_frame_files(rcf, index)
+                if hits:
+                    root_file = hits[0].relative_to(git_root).as_posix()
+                    root_line = rcf.line
             lines = [
                 ev.note,
                 f"🧭 Suspect commits (since {since_date}, ranked by evidence, not proven):",
@@ -273,19 +289,21 @@ def register_code_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             if not suspects:
                 lines.append("  ℹ️ No commits found touching the mapped stack files (or build files) in that window.")
             else:
-                lines.append(f"  {'score':<6} {'sha':<8} {'date':<11} {'author':<20} {'summary':<32} why")
+                lines.append(f"  {'score':<6} {'sha':<8} {'date':<11} {'author':<20} {'summary':<32}  why")
                 for s in suspects:
                     who = f"{s.author} <{s.email}>" if (ctx.settings.show_emails and s.email) else s.author
                     why = "; ".join(s.reasons)
                     lines.append(
-                        f"  {s.score:<6.2f} {s.sha[:7]:<8} {s.date_str():<11} {who[:20]:<20} {s.summary[:32]:<32} {why}"
+                        f"  {s.score:<6.2f} {s.sha[:7]:<8} {s.date_str():<11} {clip(who, 20):<20} {clip(s.summary, 32):<32}  {why}"
                     )
 
             lines.extend([
                 "",
                 "Next",
-                "  1. Call triage_blame(repo_path=..., file=..., line=...) to inspect the blamed lines in context.",
-                "  2. Call triage_incident(evidence=..., repo_path=..., deployed_ref=...) for the full triage summary.",
+                "  1. " + call("triage_blame", repo_path=repo_path, file=root_file, line=root_line,
+                               deployed_ref=deployed_ref.strip() or None) + " — the blamed lines in context",
+                "  2. " + call("triage_incident", evidence=evidence_ref(ev.source), repo_path=repo_path,
+                               deployed_ref=deployed_ref.strip() or None) + " — the full triage summary",
             ])
             return "\n".join(lines)
 

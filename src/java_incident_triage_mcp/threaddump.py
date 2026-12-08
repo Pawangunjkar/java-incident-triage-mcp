@@ -254,9 +254,29 @@ def _is_idle_pool_thread(t: ParsedThread) -> bool:
     return not has_app
 
 
+# JVM housekeeping threads look the same in every dump by design; they are never "stuck".
+_JVM_INTERNAL_THREAD_PREFIXES = (
+    "Reference Handler", "Finalizer", "Signal Dispatcher", "Attach Listener", "Common-Cleaner",
+    "Notification Thread", "Service Thread", "Monitor Deflation Thread", "Sweeper thread",
+    "C1 CompilerThread", "C2 CompilerThread", "DestroyJavaVM", "process reaper", "JFR ",
+    "GC Thread", "G1 ", "VM Thread", "VM Periodic Task Thread", "ZDirector", "ZDriver", "ZStat",
+    "Shenandoah", "Cleaner-", "RMI TCP Accept", "RMI Scheduler",
+)
+_JVM_INTERNAL_IDLE_FRAMES = (
+    "Reference.waitForReferencePendingList",
+    "Reference.processPendingReferences",
+    "Finalizer$FinalizerThread.run",
+    "CleanerImpl.run",
+)
+
+
 def _is_idle_top_frame(t: ParsedThread) -> bool:
     """Section 8.3 idle-frame exclusion for stuck-thread detection."""
     if not t.frames:
+        return True
+    if t.name.startswith(_JVM_INTERNAL_THREAD_PREFIXES):
+        return True
+    if any(m in f for f in t.frames[:4] for m in _JVM_INTERNAL_IDLE_FRAMES):
         return True
     top = t.frames[0]
     joined = "\n".join(t.frames[:8])
@@ -293,6 +313,9 @@ def _parse_hotspot_deadlocks(raw: str, thread_map: dict[str, ParsedThread]) -> l
     sections = re.split(r"Found one Java-level deadlock:\s*=+", raw)
     for sec in sections[1:]:
         end = re.split(r"\nFound \d+ deadlock|\nJNI global", sec, maxsplit=1)[0]
+        # The footer names each thread twice: in the summary, then again under
+        # "Java stack information for the threads listed above". Read the summary only.
+        end = end.split("Java stack information for the threads listed above", 1)[0]
         entries: list[dict[str, object]] = []
         cur: Optional[dict[str, object]] = None
         for line in end.splitlines():
@@ -748,6 +771,8 @@ def analyze_thread_dumps(
     ][: max(1, top_stacks)]
 
     stuck_threads = _find_stuck_across_dumps(all_thread_lists, timestamps, app_packages=app_packages)
+    in_deadlock = {e.get("name") for c in deadlocks for e in c.threads}
+    stuck_threads = [st for st in stuck_threads if st.name not in in_deadlock]
     virt_top = sorted(virt_frame_counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
     verdict_parts: list[str] = []

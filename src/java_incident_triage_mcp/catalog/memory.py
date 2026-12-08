@@ -95,7 +95,7 @@ def _match_gc_leak_or_thrash(sig: Signals) -> Optional[Match]:
     if not sig.gc_analysis:
         return None
     gc = sig.gc_analysis
-    if gc.back_to_back_full_gcs > 0 or (gc.heap_slope_mb_per_hour is not None and gc.heap_slope_mb_per_hour >= 5.0):
+    if gc.back_to_back_full_gcs > 0 or gc.leak_suspected:
         return Match(
             confidence="high",
             evidence=quote_evidence(gc.verdict),

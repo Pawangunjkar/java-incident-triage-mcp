@@ -81,6 +81,32 @@ def _match_nsme_nsfe(sig: Signals) -> Optional[Match]:
     )
 
 
+
+def _initializer_cause(sig: Signals, cls_name: str) -> tuple[str, str]:
+    """What the static initializer threw: the link after ExceptionInInitializerError, and its top frame.
+
+    Prefers the ExceptionInInitializerError raised from `<clinit>` of the named class. Returns
+    ("", "") when the evidence holds no such chain (the first failure may be in an older log).
+    """
+    best: tuple[str, str] = ("", "")
+    short = cls_name.rsplit(".", 1)[-1] if cls_name else ""
+    for analysis in sig.analyses or []:
+        chain = analysis.chain
+        for i, link in enumerate(chain):
+            if not link.exc_class.endswith("ExceptionInInitializerError"):
+                continue
+            # JDK 18+ may put the original exception in the message instead of a Caused by link.
+            cause = chain[i + 1] if i + 1 < len(chain) else None
+            text = f"{cause.exc_class}: {cause.message}".rstrip(": ") if cause else (link.message or "").strip()
+            frames = (cause.frames if cause and cause.frames else link.frames) or []
+            frame = f"{frames[0].fq_method}({frames[0].file_name}:{frames[0].line})" if frames else ""
+            for_this_class = any(f"{short}.<clinit>" in f"{fr.fq_method}" for fr in link.frames) if short else False
+            if text and (for_this_class or not best[0]):
+                best = (text, frame)
+                if for_this_class:
+                    return best
+    return best
+
 def _match_could_not_init(sig: Signals) -> Optional[Match]:
     hit = find_exception_match(sig, ("NoClassDefFoundError",), _COULD_NOT_INIT_RE)
     if not hit:
@@ -89,17 +115,31 @@ def _match_could_not_init(sig: Signals) -> Optional[Match]:
     cls_name = m.group(1) if m else ""
     eiie = find_exception_match(sig, ("ExceptionInInitializerError",))
     ev = [f"{link.exc_class}: {link.message}"]
-    if eiie:
+    init_cause, init_frame = _initializer_cause(sig, cls_name)
+    if init_cause:
+        ev.append(f"Initial failure: ExceptionInInitializerError caused by {init_cause}"
+                  + (f" at {init_frame}" if init_frame else ""))
+    elif eiie:
         ev.append(f"Initial failure: {eiie[1].exc_class}: {eiie[1].message}")
     elif f"ExceptionInInitializerError" in sig.raw_text:
         for ln in sig.raw_text.splitlines():
             if "ExceptionInInitializerError" in ln:
                 ev.append(ln.strip())
                 break
+    else:
+        ev.append(
+            "No ExceptionInInitializerError in this evidence: it is thrown once, on the class's first use "
+            "after a start, so search the log from the last restart"
+        )
     return Match(
         confidence="high",
         evidence=quote_evidence(*ev),
-        extracted={"class_name": cls_name, "has_eiie": bool(eiie or "ExceptionInInitializerError" in sig.raw_text)},
+        extracted={
+            "class_name": cls_name,
+            "has_eiie": bool(eiie or init_cause or "ExceptionInInitializerError" in sig.raw_text),
+            "init_cause": init_cause,
+            "init_cause_frame": init_frame,
+        },
         depth=depth,
     )
 
@@ -267,8 +307,8 @@ RULES: tuple[Rule, ...] = (
         ),
         refute=("Only a single matching version of the library exists and its class file contains the exact descriptor.",),
         next_steps=(
-            "Run triage_which_jar(class_name=..., search_path=...) and triage_member_check(class_name=..., member=..., search_path=...).",
-            "Run triage_dependency_path(repo_path=..., artifact=...) and exclude the conflicting version or pin it in dependencyManagement.",
+            "Run triage_which_jar and triage_member_check on the deployed WAR, EAR or lib folder to see which copy lacks the member.",
+            "Run triage_dependency_path on the repo for that artifact, then exclude the conflicting version or pin it in dependencyManagement.",
         ),
         tools=("triage_which_jar", "triage_member_check", "triage_dependency_path"),
         live=("appserver_list_deployments",),
@@ -349,7 +389,7 @@ RULES: tuple[Rule, ...] = (
         confirm=("Run triage_which_jar on the deployed WAR/lib directory for the missing class.",),
         refute=("The class is present in an earlier static-initializer failure (LINK-002).",),
         next_steps=(
-            "Run triage_which_jar(class_name=..., search_path=...) to verify if the jar was packaged.",
+            "Run triage_which_jar on the deployed artifact to check whether any jar holds the class.",
             "Run triage_dependency_path on the owning artifact and check `<scope>provided</scope>`.",
         ),
         tools=("triage_which_jar", "triage_dependency_path"),
@@ -369,7 +409,7 @@ RULES: tuple[Rule, ...] = (
         confirm=("Run triage_class_version on the jar/classes directory to find which artifact introduced the higher major version.",),
         refute=("Runtime JAVA_HOME is actually the intended newer JDK.",),
         next_steps=(
-            "Run triage_class_version(path=...) to pinpoint the jar compiled with the higher bytecode version.",
+            "Run triage_class_version on the WAR, jar or classes folder to find the jar compiled for the newer Java.",
             "Either run the server on the newer JDK or downgrade the dependency / set `--release` in the build.",
         ),
         tools=("triage_class_version", "triage_which_jar"),
@@ -389,7 +429,7 @@ RULES: tuple[Rule, ...] = (
         confirm=("Run triage_duplicate_classes and triage_which_jar across the deployed libs.",),
         refute=("Only one aligned BOM version is present.",),
         next_steps=(
-            "Run triage_duplicate_classes(search_path=...) to check for split/old jars.",
+            "Run triage_duplicate_classes on the deployed artifact to find split or old jars.",
             "Upgrade the JDBC driver or align framework BOM versions.",
         ),
         tools=("triage_duplicate_classes", "triage_which_jar"),

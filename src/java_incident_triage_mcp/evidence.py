@@ -182,7 +182,7 @@ def load_evidence(value: str, ctx: "TriageContext") -> Evidence:
 
         text = _normalize_text(_decode_bytes(raw_bytes), drop_first_partial_line=truncated)
         line_count = len(text.splitlines())
-        note = f"ℹ️ Read {line_count:,} lines from {resolved}"
+        note = f"ℹ️ Read {line_count:,} {'line' if line_count == 1 else 'lines'} from {resolved}"
         if truncated:
             note += f" (⚠️ truncated from start; kept trailing {ctx.settings.max_file_mb} MB)"
         return Evidence(
@@ -200,7 +200,7 @@ def load_evidence(value: str, ctx: "TriageContext") -> Evidence:
         source="text",
         lines=line_count,
         truncated=False,
-        note=f"ℹ️ Read {line_count:,} lines from pasted text",
+        note=f"ℹ️ Read {line_count:,} {'line' if line_count == 1 else 'lines'} from pasted text",
     )
 
 
@@ -219,7 +219,9 @@ def detect_evidence_type(text: str) -> str:
     ):
         return "thread_dump"
 
-    if "[gc" in sample or (("[GC (" in sample or "[Full GC (" in sample) and "secs]" in sample):
+    from java_incident_triage_mcp.gclog import looks_like_unified_gc
+
+    if looks_like_unified_gc(sample) or (("[GC (" in sample or "[Full GC (" in sample) and "secs]" in sample):
         return "gc_log"
 
     non_empty = [ln for ln in sample.splitlines() if ln.strip()]

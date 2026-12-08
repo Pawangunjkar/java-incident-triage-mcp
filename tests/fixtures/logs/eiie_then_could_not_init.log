@@ -1,0 +1,11 @@
+2026-12-08 10:00:01 ERROR [main] Failed
+java.lang.ExceptionInInitializerError
+	at com.acme.orders.OrderService.place(OrderService.java:21)
+	at com.acme.orders.OrderController.create(OrderController.java:14)
+Caused by: java.lang.IllegalStateException: missing property pricing.url
+	at com.acme.orders.PricingConfig.<clinit>(PricingConfig.java:12)
+	... 2 more
+2026-12-08 10:00:05 ERROR [http-1] Failed
+java.lang.NoClassDefFoundError: Could not initialize class com.acme.orders.PricingConfig
+	at com.acme.orders.OrderService.place(OrderService.java:21)
+	at com.acme.orders.OrderController.create(OrderController.java:14)

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import anyio
 from mcp.types import ToolAnnotations
 
+from java_incident_triage_mcp.hints import call, evidence_ref
 from java_incident_triage_mcp.build_files import (
     analyze_static_gradle,
     analyze_static_maven,
@@ -37,6 +38,17 @@ _READ_ONLY_ANNOTATIONS = ToolAnnotations(
     openWorldHint=False,
 )
 
+
+
+def _artifact_of_missing(results: list[dict]) -> str | None:
+    """groupId:artifactId of the first copy that lacks the member, when its pom.properties named it."""
+    for r in results:
+        if r.get("status") == "exact":
+            continue
+        parts = str(r.get("coordinates", "")).split(" ")[0].split(":")
+        if len(parts) >= 2 and all(parts[:2]):
+            return f"{parts[0]}:{parts[1]}"
+    return None
 
 def register_classpath_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
     """Register Category 4 (Classpath & Dependencies) tools."""
@@ -85,8 +97,9 @@ def register_classpath_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             lines.extend([
                 "",
                 "Next",
-                f"  1. Call triage_member_check(class_name={class_name!r}, member=..., search_path={str(target)!r}) to verify if the failing method exists in each copy.",
-                f"  2. Call triage_duplicate_classes(search_path={str(target)!r}) to spot full jar collisions.",
+                "  1. " + call("triage_member_check", class_name=class_name, member=None, search_path=str(target))
+                + " — does the failing method exist in each copy",
+                "  2. " + call("triage_duplicate_classes", search_path=str(target)) + " — whole jars shipped twice",
             ])
             return "\n".join(lines)
 
@@ -125,8 +138,9 @@ def register_classpath_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             lines.extend([
                 "",
                 "Next",
-                "  1. Call triage_which_jar and triage_member_check on a colliding class name.",
-                "  2. Call triage_dependency_path(repo_path=..., artifact=...) to find which transitive dependency pulls in the older jar.",
+                "  1. " + call("triage_which_jar", class_name=(pairs[0][3][0] if pairs and pairs[0][3] else None),
+                               search_path=str(target)) + " — versions of a colliding class",
+                "  2. " + call("triage_dependency_path", repo_path=None, artifact=None) + " — which dependency pulls in the older jar",
             ])
             return "\n".join(lines)
 
@@ -166,7 +180,8 @@ def register_classpath_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             lines.extend([
                 "",
                 "Next",
-                "  1. Call triage_dependency_path(repo_path=..., artifact=...) for the jar missing the member.",
+                "  1. " + call("triage_dependency_path", repo_path=None, artifact=_artifact_of_missing(results))
+                + " — why the build ships the copy without it",
             ])
             return "\n".join(lines)
 
@@ -282,7 +297,7 @@ def register_classpath_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             lines.extend([
                 "",
                 "Next",
-                "  1. Call triage_which_jar(class_name=..., search_path=...) on the built artifact to verify the packaged version.",
+                "  1. " + call("triage_which_jar", class_name=None, search_path=None) + " — the version actually packaged",
             ])
             return "\n".join(lines)
 

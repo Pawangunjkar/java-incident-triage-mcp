@@ -25,6 +25,21 @@ _UNIFIED_LINE_RE = re.compile(r"^(?:\[[^\]]+\])+\s*(.*)$")
 _UNIFIED_UPTIME_RE = re.compile(r"\[(\d+(?:\.\d+)?)s\]")
 _UNIFIED_DATE_RE = re.compile(r"\[(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)\]")
 _UNIFIED_GC_ID_RE = re.compile(r"^GC\((\d+)\)\s+(.*)$")
+# A unified-logging line without the [gc] tag: -Xlog:gc:file=gc.log:time / :uptime / :time,uptime
+# write only the chosen decorators, so recognise the GC body after them instead.
+_UNTAGGED_UNIFIED_RE = re.compile(
+    r"^(?:\[[^\]]+\])+\s*(?:GC\(\d+\)\s|Using (?:G1|Parallel|Serial|The Z Garbage Collector|Shenandoah))"
+)
+
+
+def is_unified_gc_line(line: str) -> bool:
+    """True for a JDK 9+ unified GC log line, with or without the [gc...] tag decoration."""
+    return "[gc" in line or bool(_UNTAGGED_UNIFIED_RE.match(line))
+
+
+def looks_like_unified_gc(raw: str, max_lines: int = 400) -> bool:
+    """True when the text holds unified GC log lines (checks the first max_lines lines)."""
+    return any(is_unified_gc_line(ln) for ln in (raw or "").splitlines()[:max_lines])
 
 # Heap transition: 512M->128M(2048M) or 512M(25%)->128M(6%) or 524288K->128000K(2010112K)
 _HEAP_TRANS_RE = re.compile(
@@ -98,6 +113,8 @@ class GCAnalysis:
     trend_points: int
     heap_slope_mb_per_hour: Optional[float]
     verdict: str
+    leak_suspected: bool = False
+    trend_span_s: float = 0.0
 
     def format(self) -> str:
         if not self.events:
@@ -105,7 +122,7 @@ class GCAnalysis:
 
         lines = [
             f"♻️ GC Log Analysis ({self.format_detected}, collector: {self.collector or 'auto'})",
-            f"  • Events: {len(self.events)} over {self.wall_seconds:.1f}s ({self.wall_seconds / 3600:.2f} h)",
+            f"  • Events: {len(self.events)} over {_fmt_span(self.wall_seconds)}",
             f"  • Total GC pause time: {self.total_gc_ms:.1f} ms ({self.gc_overhead_pct:.2f}% of wall time)",
         ]
 
@@ -137,15 +154,32 @@ class GCAnalysis:
             lines.append(
                 f"ℹ️ Metaspace occupancy: {self.metaspace_start_mb:.1f} MB -> {self.metaspace_end_mb:.1f} MB ({delta:+.1f} MB)"
             )
-        if self.heap_slope_mb_per_hour is not None:
+        if self.heap_slope_mb_per_hour is not None and self.trend_span_s >= MIN_LEAK_WINDOW_S:
             lines.append(
-                f"ℹ️ Post-GC heap trend ({self.trend_points} points): {self.heap_slope_mb_per_hour:+.1f} MB/h"
+                f"ℹ️ Post-GC heap trend ({self.trend_points} points over {_fmt_span(self.trend_span_s)}): "
+                f"{self.heap_slope_mb_per_hour:+.1f} MB/h"
+            )
+        elif self.heap_slope_mb_per_hour is not None:
+            lines.append(
+                f"ℹ️ Post-GC heap trend ({self.trend_points} points over {_fmt_span(self.trend_span_s)}): "
+                "too short a window for a per-hour rate"
             )
         elif self.trend_points > 0:
             lines.append(f"ℹ️ Post-GC heap trend: insufficient data ({self.trend_points} points < 5 minimum)")
 
         lines.append(f"\nVerdict:\n  {self.verdict}")
         return "\n".join(lines)
+
+
+MIN_LEAK_WINDOW_S = 1800
+
+
+def _fmt_span(seconds: float) -> str:
+    if seconds < 120:
+        return f"{seconds:.1f} s"
+    if seconds < 7200:
+        return f"{seconds / 60:.0f} min"
+    return f"{seconds / 3600:.1f} h"
 
 
 def _linear_slope(xs: list[float], ys: list[float]) -> Optional[float]:
@@ -186,7 +220,7 @@ def _parse_unified_gc(raw: str) -> tuple[list[GCEvent], dict[str, int], Optional
     zgc_pending: dict[str, GCEvent] = {}
 
     for line in raw.splitlines():
-        if "[gc" not in line:
+        if not is_unified_gc_line(line):
             continue
         um = _UNIFIED_UPTIME_RE.search(line)
         t_sec: Optional[float] = float(um.group(1)) if um else None
@@ -362,7 +396,7 @@ def _parse_jdk8_gc(raw: str) -> tuple[list[GCEvent], dict[str, int], Optional[fl
 
 def analyze_gc_log(raw: str) -> GCAnalysis:
     """Parse JDK 8 or unified JDK 9+ GC logs and summarize pauses, thrashing, and leak trend."""
-    if "[gc" in (raw or ""):
+    if looks_like_unified_gc(raw):
         fmt = "unified"
         events, flags, meta_s, meta_e, collector = _parse_unified_gc(raw)
     elif "[GC (" in (raw or "") or "[Full GC (" in (raw or "") or "secs]" in (raw or ""):
@@ -453,6 +487,12 @@ def analyze_gc_log(raw: str) -> GCAnalysis:
     ys = [float(e.after_mb) for e in pts if e.after_mb is not None]
     slope_per_sec = _linear_slope(xs, ys)
     slope_per_hour = (slope_per_sec * 3600.0) if slope_per_sec is not None else None
+    trend_span_s = (max(xs) - min(xs)) if len(xs) >= 2 else 0.0
+    young_only = pts is not full_or_mixed_pts
+    rising = len(pts) >= 5 and slope_per_hour is not None and slope_per_hour >= 5.0
+    # Warm-up (caches, class loading, connection pools) also raises post-GC heap, so a short
+    # window cannot tell a leak from start-up. Only call a leak over MIN_LEAK_WINDOW_S.
+    leak_suspected = rising and trend_span_s >= MIN_LEAK_WINDOW_S
 
     # Verdict
     dur_h = wall_seconds / 3600.0
@@ -471,15 +511,23 @@ def analyze_gc_log(raw: str) -> GCAnalysis:
             f"♻️ GC thrashing / imminent OutOfMemoryError: {b2b_pairs} back-to-back full GC pair(s) (<10s apart, <10% freed)"
             + (f"; post-GC heap rises {slope_per_hour:+.1f} MB/h." if slope_per_hour is not None else ".")
         )
-    elif len(pts) >= 5 and slope_per_hour is not None and slope_per_hour >= 5.0:
+    elif leak_suspected:
         verdict = (
-            f"♻️ Likely leak: post-GC heap rises {slope_per_hour:.1f} MB/h over {dur_h:.2f} h "
+            f"♻️ Likely leak: post-GC heap rises {slope_per_hour:.1f} MB/h over {_fmt_span(trend_span_s)} "
             f"({len(pts)} points) with {len(full_events)} full GC(s)."
+            + (" Based on young-GC occupancy only: confirm with a class histogram or heap dump." if young_only else "")
         )
     elif flags["to_space"] > 0:
         verdict = (
             f"♻️ G1 evacuation failures / To-space exhausted ({flags['to_space']} time(s)): "
             "increase heap (`-Xmx`) or `-XX:G1ReservePercent`."
+        )
+    elif rising:
+        rise_mb = (ys[-1] - ys[0]) if ys else 0.0
+        verdict = (
+            f"ℹ️ Post-GC heap rose {rise_mb:+.0f} MB over {_fmt_span(trend_span_s)} ({len(pts)} points). That window is "
+            f"too short to tell a leak from warm-up; a leak needs at least {MIN_LEAK_WINDOW_S // 60} min of GC log "
+            "(hours is better)."
         )
     elif len(pts) < 5:
         verdict = (
@@ -512,4 +560,6 @@ def analyze_gc_log(raw: str) -> GCAnalysis:
         trend_points=len(pts),
         heap_slope_mb_per_hour=slope_per_hour,
         verdict=verdict,
+        leak_suspected=leak_suspected,
+        trend_span_s=trend_span_s,
     )

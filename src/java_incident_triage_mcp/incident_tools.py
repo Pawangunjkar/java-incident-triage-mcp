@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, Optional
 import anyio
 from mcp.types import ToolAnnotations
 
+from java_incident_triage_mcp.hints import call, clip, evidence_ref, plural
 from java_incident_triage_mcp.catalog import Signals, match_rules
 from java_incident_triage_mcp.classpath import check_member_across_path, find_class_in_search_path
 from java_incident_triage_mcp.evidence import detect_evidence_type, load_evidence
@@ -63,6 +64,12 @@ def _slugify(text: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9]+", "-", (text or "incident").strip().lower()).strip("-")
     return (cleaned[:48] or "incident")
 
+
+
+def _artifact_of(coordinates: str) -> str | None:
+    """groupId:artifactId from 'g:a:v (pom.properties)', else None."""
+    parts = (coordinates or "").split(" ")[0].split(":")
+    return f"{parts[0]}:{parts[1]}" if len(parts) >= 2 and parts[0] and parts[1] else None
 
 def register_incident_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
     """Register Category 5 (Incident & Report) tools."""
@@ -155,6 +162,8 @@ def register_incident_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             extracted_member = top_match.match.extracted.get("raw_member_text", "") if top_match else ""
             link_matched = bool(top_match and top_match.rule.category == "linkage")
 
+            member_checked = False
+            missing_artifact: str | None = None
             if search_path.strip() and link_matched and extracted_cls:
                 if time.monotonic() >= deadline:
                     budget_notes.append("⚠️ Time budget (60s) reached before classpath inspection.")
@@ -178,6 +187,8 @@ def register_incident_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                                 parts.append("missing in " + ", ".join(missing_in))
                             if parts:
                                 ev_bullets.append("; ".join(parts))
+                            member_checked = True
+                            missing_artifact = _artifact_of(missing_in[0]) if missing_in else None
 
             # Code & git history (if repo_path)
             code_section_lines: list[str] = []
@@ -270,11 +281,11 @@ def register_incident_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                                 who = f"{sc.author} <{sc.email}>" if (ctx.settings.show_emails and sc.email) else sc.author
                                 why = "; ".join(sc.reasons)
                                 suspect_rows.append(
-                                    f"  {sc.score:<5.2f}  {sc.sha[:7]}  {sc.date_str()}  {who:<16}  {sc.summary[:30]:<30}  {why}"
+                                    f"  {sc.score:<5.2f}  {sc.sha[:7]}  {sc.date_str()}  {clip(who, 16):<16}  {clip(sc.summary, 30):<30}  {why}"
                                 )
 
             # Build section 10.7 formatted output
-            count_note = f" ({total_traces} traces, {distinct_traces} distinct)" if total_traces else ""
+            count_note = f" ({plural(total_traces, 'trace')}, {distinct_traces} distinct)" if total_traces else ""
             out_lines = [f"🧭 Incident triage — {subject}{count_note}"]
             if budget_notes:
                 out_lines.extend(budget_notes)
@@ -305,8 +316,17 @@ def register_incident_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                 out_lines.extend(suspect_rows)
 
             out_lines.append("\nConfirm / refute")
+            init_cause = (top_match.match.extracted or {}).get("init_cause") if top_match else ""
             if top_match:
+                if init_cause:
+                    out_lines.append("  ✔ Found above: the ExceptionInInitializerError and its cause (see Evidence).")
+                if member_checked:
+                    out_lines.append("  ✔ Checked above: the jar copies and which one lacks the member (see Evidence).")
                 for c in top_match.rule.confirm[:2]:
+                    if member_checked and "triage_which_jar" in c:
+                        continue
+                    if init_cause and "ExceptionInInitializerError" in c:
+                        continue
                     out_lines.append(f"  ✔ Confirm: {c}")
                 for rf in top_match.rule.refute[:2]:
                     out_lines.append(f"  ✘ Refute: {rf}")
@@ -314,14 +334,30 @@ def register_incident_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                 out_lines.append("  ✔ Confirm: Inspect the mapped source snippet and blame above.")
 
             out_lines.append("\nNext")
-            next_items: list[str] = []
-            if top_match:
-                for idx_n, ns in enumerate(top_match.rule.next_steps[:2], start=1):
-                    next_items.append(f"  {idx_n}. {ns}")
-            next_items.append(
-                f"  {len(next_items) + 1}. Call triage_report(save=True) to save a Markdown post-mortem of this incident."
-            )
-            out_lines.extend(next_items[:3])
+            repo_arg = repo_path.strip() or None
+            search_arg = search_path.strip() or None
+            steps: list[str] = []
+            if top_match and top_match.rule.id == "LINK-001" and member_checked:
+                steps.append(call("triage_dependency_path", repo_path=repo_arg, artifact=missing_artifact)
+                             + " — which dependency brings in the copy without the member")
+                steps.append("Exclude that version or pin the right one in <dependencyManagement>, rebuild, then "
+                             + call("triage_which_jar", class_name=extracted_cls, search_path=search_arg))
+            elif link_matched and extracted_cls and top_match.rule.id in ("LINK-001", "LINK-005", "LINK-007", "LINK-008", "LINK-009"):
+                steps.append(call("triage_which_jar", class_name=extracted_cls, search_path=search_arg)
+                             + " — every jar that holds the class")
+                if extracted_member:
+                    steps.append(call("triage_member_check", class_name=extracted_cls, member=extracted_member,
+                                      search_path=search_arg) + " — which copy lacks the member")
+            elif top_match and top_match.rule.id == "LINK-002" and init_cause:
+                frame = top_match.match.extracted.get("init_cause_frame") or "the static initializer"
+                steps.append(f"Fix what the static initializer threw: {init_cause} at {frame}")
+            elif top_match:
+                steps.extend(top_match.rule.next_steps[:2])
+            if not repo_arg and primary_analysis is not None:
+                steps.append(call("triage_incident", evidence=evidence_ref(ev.source), repo_path=None)
+                             + " — add the repo to map frames to code and commits")
+            steps.append("triage_report(save=True) — save a Markdown post-mortem of this incident")
+            out_lines.extend(f"  {n}. {st}" for n, st in enumerate(steps[:3], start=1))
 
             live_calls = list(top_match.rule.live) if (top_match and top_match.rule.live) else []
             if not live_calls:
@@ -329,9 +365,9 @@ def register_incident_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             out_lines.append("\nLive evidence (appserver-mcp)")
             for lv in live_calls[:3]:
                 if lv == "jdwp_plan_from_stacktrace":
-                    out_lines.append(f"  • {lv}(stack_trace=...)")
+                    out_lines.append(f"  • {call(lv, stack_trace=evidence_ref(ev.source))}")
                 else:
-                    out_lines.append(f"  • {lv}(target=...)")
+                    out_lines.append(f"  • {call(lv, target=None)}")
 
             rendered = "\n".join(out_lines)
 
@@ -392,7 +428,7 @@ def register_incident_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                 return (
                     "❌ No triaged incident available in session memory.\n\n"
                     "Next\n"
-                    "  1. Call triage_incident(evidence=..., repo_path=...) first, then call triage_report(save=True)."
+                    "  1. " + call("triage_incident", evidence=None, repo_path=None) + " first, then triage_report(save=True)."
                 )
 
             rep_title = title.strip() or f"Incident Post-Mortem: {inc['subject']}"

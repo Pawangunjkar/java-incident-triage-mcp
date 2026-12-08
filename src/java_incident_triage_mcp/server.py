@@ -111,7 +111,7 @@ async def triage_check_environment() -> str:
             f"    - javap: {javap_info}",
             "",
             "Next",
-            "  1. Call triage_incident(evidence=..., repo_path=...) to triage a stack trace or log file.",
+            "  1. triage_incident(evidence=<stack trace, log text or file>, repo_path=<git repo folder>) — triage a failure",
         ]
         return "\n".join(lines)
 

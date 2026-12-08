@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import anyio
 from mcp.types import ToolAnnotations
 
+from java_incident_triage_mcp.hints import call, evidence_ref, plural, rule_next_calls
 from java_incident_triage_mcp.catalog import (
     VALID_CATEGORIES,
     Signals,
@@ -84,16 +85,17 @@ def register_classify_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                         lines.append("Top 3 application frames:")
                         for idx, c in enumerate(cands, start=1):
                             lines.append(f"  {idx}. {c.frame.fq_method}({c.frame.file_name}:{c.frame.line})")
+                ref = evidence_ref(ev.source)
                 lines.extend([
                     "",
                     "Next",
-                    "  1. Call triage_map_source(stack_trace=..., repo_path=...) to inspect the root-cause lines in source code.",
-                    "  2. Call triage_suspect_commits(repo_path=..., stack_trace=...) to check recent changes to those files.",
+                    "  1. " + call("triage_map_source", stack_trace=ref, repo_path=None) + " — the root-cause lines",
+                    "  2. " + call("triage_suspect_commits", repo_path=None, stack_trace=ref) + " — recent changes to those files",
                 ])
                 return "\n".join(lines)
 
             top_hits = hits[:3]
-            lines.append(f"🧭 Classification ({len(top_hits)} of {len(hits)} matching rule(s)):")
+            lines.append(f"🧭 Classification ({len(top_hits)} of {plural(len(hits), 'matching rule')}):")
             for idx, mr in enumerate(top_hits, start=1):
                 r, m = mr.rule, mr.match
                 lines.append(f"\n[{idx}] {r.id} — {r.title} ({mr.confidence})")
@@ -106,7 +108,12 @@ def register_classify_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                     ext_str = ", ".join(f"{k}={v}" for k, v in m.extracted.items() if v not in ("", None, False))
                     if ext_str:
                         lines.append(f"  Extracted: {ext_str}")
+                found_cause = bool((m.extracted or {}).get("init_cause"))
+                if found_cause:
+                    lines.append("  ✔ Found above: the ExceptionInInitializerError and its cause.")
                 for c in r.confirm:
+                    if found_cause and "ExceptionInInitializerError" in c:
+                        continue
                     lines.append(f"  ✔ Confirm: {c}")
                 for rf in r.refute:
                     lines.append(f"  ✘ Refute: {rf}")
@@ -116,18 +123,15 @@ def register_classify_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
                 if r.live:
                     lines.append("  Live evidence (appserver-mcp):")
                     for lv in r.live:
-                        arg_hint = "(stack_trace=...)" if lv == "jdwp_plan_from_stacktrace" else "(target=...)"
-                        lines.append(f"    • {lv}{arg_hint}")
+                        if lv == "jdwp_plan_from_stacktrace":
+                            lines.append(f"    • {call(lv, stack_trace=evidence_ref(ev.source))}")
+                        else:
+                            lines.append(f"    • {call(lv, target=None)}")
 
             lines.append("\nNext")
-            primary = top_hits[0].rule
-            if primary.category == "linkage":
-                cls_hint = top_hits[0].match.extracted.get("class_name", "...")
-                lines.append(f"  1. Call triage_which_jar(class_name={cls_hint!r}, search_path=...) and triage_member_check.")
-                lines.append("  2. Call triage_incident(evidence=..., repo_path=..., search_path=...) for full root-cause assembly.")
-            else:
-                lines.append("  1. Call triage_incident(evidence=..., repo_path=...) for source blame + suspect commits.")
-                lines.append("  2. Call triage_map_source(stack_trace=..., repo_path=...) to inspect failing lines in git.")
+            top = top_hits[0]
+            for n, hint in enumerate(rule_next_calls(top.rule.id, top.match.extracted or {}, evidence_ref(ev.source)), start=1):
+                lines.append(f"  {n}. {hint}")
             return "\n".join(lines)
 
         return await anyio.to_thread.run_sync(_work)
@@ -175,7 +179,7 @@ def register_classify_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
         lines.extend([
             "",
             "Next",
-            "  1. Call triage_classify(evidence=...) to match real failure text against the catalogue.",
+            "  1. " + call("triage_classify", evidence=None) + " — match real failure text against the catalogue",
         ])
         return "\n".join(lines)
 
@@ -198,7 +202,7 @@ def register_classify_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
 
         filtered = [r for r in all_r if not cat_f or r.category == cat_f]
         lines = [
-            f"🧭 Triage Catalogue ({len(filtered)} rule(s)" + (f" in '{cat_f}'" if cat_f else " total") + "):",
+            f"🧭 Triage Catalogue ({plural(len(filtered), 'rule')}" + (f" in '{cat_f}'" if cat_f else " total") + "):",
             f"  {'id':<10} {'category':<15} title",
         ]
         for r in filtered:
@@ -208,6 +212,6 @@ def register_classify_tools(mcp: "FastMCP", ctx: "TriageContext") -> None:
             "",
             "Next",
             "  1. Call triage_explain(name='LINK-001') for details on any rule.",
-            "  2. Call triage_classify(evidence=...) to diagnose an incident.",
+            "  2. " + call("triage_classify", evidence=None) + " — diagnose an incident",
         ])
         return "\n".join(lines)
