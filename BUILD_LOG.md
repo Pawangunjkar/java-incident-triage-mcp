@@ -62,3 +62,24 @@ Tests: 125/126 passed (1 skipped: Windows symlink privilege check in `test_symli
 Decisions: none
 Known gaps: none
 Next: Phase 6 — `incident_tools.py`, `prompts.py`, `README.md`, `CHANGELOG.md`, tests 15–16, wheel build + smoke install, and mandatory self-review.
+
+## Phase 6 — Incident Tools, Prompts, Packaging & Mandatory Self-Review — 2026-12-08 16:52 UTC
+Gate: PASSED
+Done:
+- Implemented `incident_tools.py` (`triage_incident` with 60s time budget & section 10.7 format, `triage_report` Markdown post-mortem with optional file write inside `TRIAGE_REPORT_DIR`, and `triage_redact`) and `prompts.py` (6 triage prompts), wired into `server.py`.
+- Completed `README.md` and `CHANGELOG.md`.
+- Added `tests/test_incident_phase6.py` (Tests 13–16: end-to-end `NoSuchMethodError` with repo + WAR, `triage_report(save=True)`, exact 21 tools + 6 prompts + `triage://catalog`, secret redaction across tool outputs).
+- Verified `uv build` (`dist/java_incident_triage_mcp-1.0.0-py3-none-any.whl` and `.tar.gz`), installed the wheel into a fresh `.venv-wheel` with Section 2 pins, and passed `scripts/smoke_stdio.py` (`SMOKE OK (21 tools, 6 prompts, catalog OK)`).
+
+### Self-Review Checklist (Sections 6, 9, and 10)
+- **Section 6.1 Read-only always:** ✅ Only writes reports under `TRIAGE_REPORT_DIR` (`save=True`) and index cache under `TRIAGE_CACHE_DIR`; all git commands are read-only.
+- **Section 6.2 Path guard & archives:** ✅ `resolve_allowed`, traversal/device/UNC/NUL rejections, symlink/junction containment, 200k file cap, in-memory nested zip reading with 64 MB/entry and 2 GB call budgets, unsafe zip entry rejection.
+- **Section 6.3 Subprocesses:** ✅ Allowlisted executables (`git`, `mvn`/`mvn.cmd`, `javap`), validated refs/artifacts, `core.fsmonitor=false`, empty `core.hooksPath`, `--no-ext-diff`, `--no-textconv`, `GIT_TERMINAL_PROMPT=0`, `GIT_OPTIONAL_LOCKS=0`, 8 MB output cap.
+- **Section 6.4 Build tools opt-in:** ✅ `mvn` blocked unless `TRIAGE_ALLOW_BUILD_TOOLS=true`; `-o` offline enforced; Gradle static-only.
+- **Section 6.5 Redaction:** ✅ Centralized in `@_guarded` (`safety.py`); masks secrets, short secret parts, JDBC `user=`/`password=`, AWS `AKIA`, JWT, Bearer, PEM, Luhn cards; preserves `.java:NN` frames, `company`, `shipping`.
+- **Section 9 Catalogue & `triage://catalog`:** ✅ 105 rules across 12 categories, 100% positive fixture meta-test + negative guards pass, exact `appserver-mcp` live hand-off names, resource matches rules.
+- **Section 10 Tools & Prompts:** ✅ All 21 tools invoked over live stdio against real fixtures/repo/WAR; caught and fixed continuation-line thread inheritance (`thr` counts) and `triage_redact` header wording before commit.
+Tests: 128/129 passed (1 skipped: Windows `os.symlink` privilege check `[WinError 1314]` in `test_symlink_escape_rejected`)
+Decisions: DEC-001 through DEC-006 recorded in `DECISIONS.md`
+Known gaps: none
+Next: Complete — ready to publish.

@@ -194,6 +194,7 @@ def parse_log_lines(raw: str, default_tz: timezone = timezone.utc) -> list[Times
     out: list[TimestampedLine] = []
     last_ts: Optional[datetime] = None
     last_date: Optional[datetime] = None
+    last_thread: str = ""
     line_no = 0
 
     for raw_line in raw.splitlines():
@@ -232,6 +233,7 @@ def parse_log_lines(raw: str, default_tz: timezone = timezone.utc) -> list[Times
                     or ""
                 )
                 head_txt = f"{ts_val} {lvl} [{thr or 'json'}] {msg}".strip()
+                last_thread = thr
                 out.append(TimestampedLine(line_no=line_no, text=head_txt, ts=last_ts, thread=thr))
                 if stack:
                     for sline in stack.splitlines():
@@ -244,8 +246,9 @@ def parse_log_lines(raw: str, default_tz: timezone = timezone.utc) -> list[Times
             if not _TS_TIMEONLY_RE.match(raw_line):
                 last_date = ts
             thr = _extract_thread_name(raw_line)
+            last_thread = thr
         else:
-            thr = ""
+            thr = last_thread
         out.append(TimestampedLine(line_no=line_no, text=raw_line, ts=last_ts, thread=thr))
 
     return out

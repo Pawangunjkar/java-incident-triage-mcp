@@ -26,7 +26,9 @@ from java_incident_triage_mcp.classify_tools import register_classify_tools
 from java_incident_triage_mcp.classpath_tools import register_classpath_tools
 from java_incident_triage_mcp.code_tools import register_code_tools
 from java_incident_triage_mcp.context import TriageContext
+from java_incident_triage_mcp.incident_tools import register_incident_tools
 from java_incident_triage_mcp.parse_tools import register_parse_tools
+from java_incident_triage_mcp.prompts import register_prompts
 from java_incident_triage_mcp.safety import _guarded, run_tool
 
 _READ_ONLY_ANNOTATIONS = ToolAnnotations(
@@ -54,6 +56,8 @@ register_parse_tools(mcp, ctx)
 register_classify_tools(mcp, ctx)
 register_code_tools(mcp, ctx)
 register_classpath_tools(mcp, ctx)
+register_incident_tools(mcp, ctx)
+register_prompts(mcp, ctx)
 
 
 def _probe_binary(name: str, version_args: list[str]) -> str:
