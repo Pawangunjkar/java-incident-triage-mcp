@@ -37,3 +37,15 @@ Tests: 120/121 passed (1 skipped: Windows symlink privilege check in `test_symli
 Decisions: none
 Known gaps: none
 Next: Phase 4 — `source_map.py`, `git_tools.py`, and Category 3 tools (`code_tools.py`).
+
+## Phase 4 — Source Map, Git Tools & Category 3 Tools — 2026-12-08 17:05 UTC
+Gate: PASSED
+Done:
+- Implemented `source_map.py` (multi-module Java/Kotlin/Scala/Groovy indexer, inner/lambda/CGLIB/Kotlin facade mapping, disk cache under `TRIAGE_CACHE_DIR` keyed by git HEAD / mtime, code snippet formatter with `→` line marker).
+- Implemented `git_tools.py` (read-only hardened git wrapper, ref resolution with recent tags hint, `git show`, `git blame --porcelain -w`, evidence-based suspect commit scoring with whitespace penalty and email privacy guard).
+- Implemented `code_tools.py` (`triage_map_source`, `triage_blame`, `triage_suspect_commits`) and registered in `server.py`.
+- Added `make_git_repo()` in `tests/helpers.py` and tests 8–9 in `tests/test_code_phase4.py`.
+Tests: 122/123 passed (1 skipped: Windows symlink privilege check in `test_symlink_escape_rejected`)
+Decisions: none
+Known gaps: none
+Next: Phase 5 — `classfile.py`, `classpath.py`, `build_files.py`, and Category 4 tools (`classpath_tools.py`).

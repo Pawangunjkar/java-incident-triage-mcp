@@ -23,6 +23,7 @@ from mcp.types import ToolAnnotations
 
 from java_incident_triage_mcp import __version__
 from java_incident_triage_mcp.classify_tools import register_classify_tools
+from java_incident_triage_mcp.code_tools import register_code_tools
 from java_incident_triage_mcp.context import TriageContext
 from java_incident_triage_mcp.parse_tools import register_parse_tools
 from java_incident_triage_mcp.safety import _guarded, run_tool
@@ -50,6 +51,7 @@ mcp = FastMCP(
 ctx = TriageContext.from_env()
 register_parse_tools(mcp, ctx)
 register_classify_tools(mcp, ctx)
+register_code_tools(mcp, ctx)
 
 
 def _probe_binary(name: str, version_args: list[str]) -> str:
