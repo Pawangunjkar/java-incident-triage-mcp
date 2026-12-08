@@ -49,3 +49,16 @@ Tests: 122/123 passed (1 skipped: Windows symlink privilege check in `test_symli
 Decisions: none
 Known gaps: none
 Next: Phase 5 — `classfile.py`, `classpath.py`, `build_files.py`, and Category 4 tools (`classpath_tools.py`).
+
+## Phase 5 — Classpath, Pure-Python Classfile Reader, Build Files & Category 4 Tools — 2026-12-08 17:12 UTC
+Gate: PASSED
+Done:
+- Implemented `classfile.py` (`struct`-based JVM `.class` parser up to Java 25 / major 69, constant-pool tags 1..20 with 2-slot Long/Double handling, descriptor <-> Java signature matching, return-type mismatch detection).
+- Implemented `classpath.py` (in-memory JAR/WAR/EAR/fat-jar/exploded-classes scanner with 64 MB per-entry / 2 GB total zip-bomb limits, traversal entry filtering, `pom.properties` -> `MANIFEST.MF` -> filename coordinates, superclass/interface inheritance traversal up to 10 levels, duplicate-class detector, Multi-Release jar version inspection).
+- Implemented `build_files.py` (DTD-safe static Maven multi-module/property/`dependencyManagement`/BOM reader, opt-in `mvn -B -q [-o] dependency:tree -Dverbose` runner, static Gradle lockfile/version-catalog/buildscript reader).
+- Implemented `classpath_tools.py` (5 tools) and registered in `server.py`.
+- Added `compile_jar()` in `tests/helpers.py` and tests 10–12 + archive safety tests in `tests/test_classpath_phase5.py`.
+Tests: 125/126 passed (1 skipped: Windows symlink privilege check in `test_symlink_escape_rejected`; JDK compilation tests ran and passed on JDK 25 / `--release 17`)
+Decisions: none
+Known gaps: none
+Next: Phase 6 — `incident_tools.py`, `prompts.py`, `README.md`, `CHANGELOG.md`, tests 15–16, wheel build + smoke install, and mandatory self-review.
