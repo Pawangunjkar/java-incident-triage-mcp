@@ -1,0 +1,3 @@
+java.lang.NoSuchMethodError: 'com.fasterxml.jackson.databind.JsonNode com.fasterxml.jackson.databind.ObjectMapper.readTree(java.lang.String)'
+	at com.acme.orders.OrderParser.parse(OrderParser.java:42)
+	at com.acme.orders.OrderController.create(OrderController.java:19)

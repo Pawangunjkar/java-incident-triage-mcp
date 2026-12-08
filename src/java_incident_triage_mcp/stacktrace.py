@@ -28,7 +28,7 @@ _CAUSED_BY_RE = re.compile(r"^\s*Caused by:\s*([A-Za-z_][A-Za-z0-9_$.]*)(?::\s*(
 _SUPPRESSED_RE = re.compile(r"^\s*Suppressed:\s*([A-Za-z_][A-Za-z0-9_$.]*)(?::\s*(.*))?$")
 _MORE_RE = re.compile(r"^\s*\.\.\.\s+(\d+)\s+more\s*$")
 _HEADER_RE = re.compile(
-    r'^(?:Exception in thread "[^"]*"\s+)?([A-Za-z_][A-Za-z0-9_$.]*(?:Exception|Error|Throwable))(?::\s*(.*))?$'
+    r'^(?:Exception in thread "[^"]*"\s+)?([A-Za-z_][A-Za-z0-9_$.]*(?:Exception|Error|Throwable)(?:\$[A-Za-z0-9_]+)?)(?::\s*(.*))?$'
 )
 
 # Log prefixes before an exception header on line 1 (Logback/Log4j2/JUL/WebLogic/WAS/Liberty)

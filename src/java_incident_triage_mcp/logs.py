@@ -54,7 +54,7 @@ _ACCESS_LOG_RE = re.compile(
 
 # Exception header and stack elements
 _EXC_HEADER_RE = re.compile(
-    r"(?:^|[:\s\]>])([A-Za-z_][A-Za-z0-9_$.]*(?:Exception|Error|Throwable))(?::\s*(.*))?$"
+    r"(?:^|[:\s\]>])([A-Za-z_][A-Za-z0-9_$.]*(?:Exception|Error|Throwable)(?:\$[A-Za-z0-9_]+)?)(?::\s*(.*))?$"
 )
 _STACK_FRAME_RE = re.compile(
     r"^\s*at\s+(?:[A-Za-z0-9_.$-]+(?:@[A-Za-z0-9._+-]+)?\/\/?)?([A-Za-z0-9_$.<>]+)\(([^)]*)\)"

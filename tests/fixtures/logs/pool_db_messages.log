@@ -1,0 +1,23 @@
+2026-12-08T10:00:01Z ERROR HikariPool-1 - Connection is not available, request timed out after 30000ms (total=20, active=20, idle=0, waiting=14).
+2026-12-08T10:00:02Z WARN  HikariPool-1 - Apparent connection leak detected
+2026-12-08T10:00:03Z ERROR org.apache.tomcat.jdbc.pool.PoolExhaustedException: Timeout: Pool empty. Unable to fetch a connection in 30 seconds
+2026-12-08T10:00:04Z ERROR org.apache.commons.dbcp2.SQLNestedException: Cannot get a connection, pool error Timeout waiting for idle object
+2026-12-08T10:00:05Z ERROR weblogic.jdbc.extensions.PoolLimitSQLException: No resources currently available in pool OrdersDS
+2026-12-08T10:00:06Z ERROR J2CA0045E: Connection not available while invoking method createOrWaitForConnection for resource jdbc/OrdersDS
+2026-12-08T10:00:07Z ERROR java.sql.SQLException: ORA-00060: deadlock detected while waiting for resource
+2026-12-08T10:00:08Z ERROR java.sql.SQLException: ORA-01000: maximum open cursors exceeded
+2026-12-08T10:00:09Z ERROR java.sql.SQLException: ORA-12516: TNS:listener could not find available handler with matching protocol stack
+2026-12-08T10:00:10Z ERROR java.sql.SQLException: ORA-00054: resource busy and acquire with NOWAIT specified
+2026-12-08T10:00:11Z ERROR java.sql.SQLException: ORA-01555: snapshot too old: rollback segment number 9 too small
+2026-12-08T10:00:12Z ERROR java.sql.SQLException: ORA-04068: existing state of packages has been discarded
+2026-12-08T10:00:13Z ERROR java.sql.SQLRecoverableException: ORA-17008: Closed Connection
+2026-12-08T10:00:14Z ERROR org.postgresql.util.PSQLException: ERROR: deadlock detected (SQLState: 40P01)
+2026-12-08T10:00:15Z ERROR org.postgresql.util.PSQLException: ERROR: could not serialize access (SQLState: 40001)
+2026-12-08T10:00:16Z ERROR org.postgresql.util.PSQLException: FATAL: sorry, too many clients already (SQLState: 53300)
+2026-12-08T10:00:17Z ERROR org.postgresql.util.PSQLException: ERROR: canceling statement due to statement timeout (SQLState: 57014)
+2026-12-08T10:00:18Z ERROR org.postgresql.util.PSQLException: ERROR: could not obtain lock on row (SQLState: 55P03)
+2026-12-08T10:00:19Z ERROR org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint "uk_orders_ref" (SQLState: 23505)
+2026-12-08T10:00:20Z ERROR com.mysql.cj.jdbc.exceptions.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction (error 1213)
+2026-12-08T10:00:21Z ERROR com.mysql.cj.jdbc.exceptions.MySQLTransactionRollbackException: Lock wait timeout exceeded; try restarting transaction (error 1205)
+2026-12-08T10:00:22Z ERROR java.sql.SQLException: MySQL NonTransientConnectionException: Too many connections (error 1040)
+2026-12-08T10:00:23Z ERROR com.mysql.cj.jdbc.exceptions.CommunicationsException: Communications link failure\nThe last packet successfully received from the server was 28800000 milliseconds ago.

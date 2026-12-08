@@ -26,3 +26,14 @@ Tests: 12/13 passed (1 skipped: Windows symlink privilege check in `test_symlink
 Decisions: none
 Known gaps: none
 Next: Phase 3 — Java knowledge catalogue (`catalog/`), match engine, Category 2 tools (`classify_tools.py`), and `triage://catalog` resource.
+
+## Phase 3 — Java Classification Catalogue, Match Engine & Category 2 Tools — 2026-12-08 16:55 UTC
+Gate: PASSED
+Done:
+- Implemented `catalog/__init__.py` (`Rule`, `Match`, `Signals`, wrapper-transparent chain scanning, `lookup_rule_or_term`, `render_catalog_markdown`) and all 10 rule modules covering 12 categories (`linkage`, `memory`, `gc`, `concurrency`, `database`, `network`, `spring`, `serialization`, `messaging`, `runtime`, `crash`, `startup`).
+- Implemented `classify_tools.py` (`triage_classify`, `triage_explain`, `triage_catalog`, and `triage://catalog` resource) and registered in `server.py`.
+- Added `nsme_jackson.txt`, `pool_db_messages.log`, positive fixtures for every rule, meta-test verifying 100% rule fixture coverage, and negative guard tests (`IllegalStateException`, `IllegalArgumentException`, bare `timeout`, `Broken pipe` precedence).
+Tests: 120/121 passed (1 skipped: Windows symlink privilege check in `test_symlink_escape_rejected`)
+Decisions: none
+Known gaps: none
+Next: Phase 4 — `source_map.py`, `git_tools.py`, and Category 3 tools (`code_tools.py`).
