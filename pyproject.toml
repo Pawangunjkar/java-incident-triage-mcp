@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "java-incident-triage-mcp"
+version = "1.0.0"
+description = "Offline Java incident triage MCP server: parse stack traces, logs, thread dumps, GC logs, and hs_err crashes; classify root causes; map frames to git history; inspect JAR classpaths"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Pawan Gunjkar", email = "pawangunjkar@gmail.com" },
+]
+keywords = [
+    "mcp",
+    "java",
+    "jvm",
+    "incident",
+    "triage",
+    "stack-trace",
+    "thread-dump",
+    "gc-log",
+    "classpath",
+    "spring-boot",
+    "root-cause",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Debuggers",
+    "Topic :: System :: Logging",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = [
+    "mcp[cli]>=1.28,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+java-incident-triage-mcp = "java_incident_triage_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/Pawangunjkar/java-incident-triage-mcp"
+Repository = "https://github.com/Pawangunjkar/java-incident-triage-mcp"
+Issues = "https://github.com/Pawangunjkar/java-incident-triage-mcp/issues"
+Documentation = "https://github.com/Pawangunjkar/java-incident-triage-mcp#readme"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/java_incident_triage_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
