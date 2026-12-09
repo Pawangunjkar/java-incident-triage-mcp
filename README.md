@@ -26,16 +26,18 @@
 
 ### Quick Run (`uvx` / `pip`)
 
+This package is not on PyPI. Install it straight from GitHub:
+
 ```bash
-uvx java-incident-triage-mcp
+uvx --from git+https://github.com/Pawangunjkar/java-incident-triage-mcp java-incident-triage-mcp
 # or
-pip install java-incident-triage-mcp
+pip install git+https://github.com/Pawangunjkar/java-incident-triage-mcp
 ```
 
 ### Claude Code
 
 ```bash
-claude mcp add java-triage -e TRIAGE_ALLOWED_ROOTS=/path/to/repos:/path/to/incidents -- uvx java-incident-triage-mcp
+claude mcp add java-triage -e TRIAGE_ALLOWED_ROOTS=/path/to/repos:/path/to/incidents -- uvx --from git+https://github.com/Pawangunjkar/java-incident-triage-mcp java-incident-triage-mcp
 ```
 
 ### Claude Desktop / Cursor / Antigravity
@@ -47,7 +49,7 @@ Add to `claude_desktop_config.json`, `.cursor/mcp.json`, or Antigravity MCP sett
   "mcpServers": {
     "java-triage": {
       "command": "uvx",
-      "args": ["java-incident-triage-mcp"],
+      "args": ["--from", "git+https://github.com/Pawangunjkar/java-incident-triage-mcp", "java-incident-triage-mcp"],
       "env": {
         "TRIAGE_ALLOWED_ROOTS": "/path/to/your/repos;/path/to/incidents",
         "TRIAGE_APP_PACKAGES": "com.acme,org.mycorp"
