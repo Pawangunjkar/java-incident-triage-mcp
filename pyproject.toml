@@ -64,3 +64,4 @@ packages = ["src/java_incident_triage_mcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
