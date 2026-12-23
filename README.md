@@ -34,6 +34,15 @@ uvx --from git+https://github.com/Pawangunjkar/java-incident-triage-mcp java-inc
 pip install git+https://github.com/Pawangunjkar/java-incident-triage-mcp
 ```
 
+**Windows says "An Application Control policy has blocked this file"?** Smart App Control blocks the small `.exe` that
+`uvx` creates. Start the server through Python instead:
+
+```bash
+uvx --from git+https://github.com/Pawangunjkar/java-incident-triage-mcp python -m java_incident_triage_mcp
+```
+
+In a JSON config, use `"args": ["--from", "git+https://github.com/Pawangunjkar/java-incident-triage-mcp", "python", "-m", "java_incident_triage_mcp"]`.
+
 ### Claude Code
 
 ```bash
