@@ -225,6 +225,10 @@ def compile_jar(tmp: Path, release: str = "17") -> dict[str, Path]:
     j25.write_text("package com.example.lib;\npublic class Modern { public int v() { return 25; } }\n", encoding="utf-8")
     subprocess.run(["javac", "-d", str(c25_dir), str(j25)], check=True, capture_output=True, text=True)
     artifacts["class_25"] = c25_dir / "com" / "example" / "lib" / "Modern.class"
+    # An older javac cannot write a Java 25 class, so set the version number (bytes 6 and 7) directly
+    data = bytearray(artifacts["class_25"].read_bytes())
+    data[6:8] = (69).to_bytes(2, "big")
+    artifacts["class_25"].write_bytes(data)
     artifacts["class_17"] = work / "classes_1.0" / "com" / "example" / "lib" / "Parser.class"
 
     # Also build a jackson-databind 2.9.10 + 2.15.2 mock pair for Test 15 end-to-end
