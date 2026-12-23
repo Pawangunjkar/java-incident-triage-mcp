@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+- HTTP mode on localhost rejects requests for foreign host names, so a web page cannot reach the server through DNS
+  rebinding.
+- Locked libraries with published security fixes were updated (checked with `deps-mcp`).
+
 ## [1.0.0] - 2026-12-08
 
 ### Fixed (review against real JDK 25 output, before release)
